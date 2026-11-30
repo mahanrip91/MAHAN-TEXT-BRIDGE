@@ -1,0 +1,1 @@
+const sharp=require('sharp'),pngToIco=require('png-to-ico'),fs=require('node:fs');(async()=>{const png=await sharp(fs.readFileSync('assets/icon.svg')).resize(256,256).png().toBuffer();fs.writeFileSync('assets/icon.png',png);fs.writeFileSync('assets/icon.ico',await pngToIco(png));})().catch(e=>{console.error(e);process.exit(1)});

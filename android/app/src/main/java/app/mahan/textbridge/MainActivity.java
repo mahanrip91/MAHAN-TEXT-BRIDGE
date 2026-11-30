@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
   web.setDownloadListener((url,agent,disposition,mime,length)->{try{
    DownloadManager.Request q=new DownloadManager.Request(Uri.parse(url));q.setMimeType(mime);q.addRequestHeader("User-Agent",agent);
    String c=CookieManager.getInstance().getCookie(url);if(c!=null)q.addRequestHeader("Cookie",c);
-   q.setTitle("MAHAN TEXT BRIDGE");q.setDescription("در حال دریافت فایل...");
+   q.setTitle("RIP TEXT BRIDGE");q.setDescription("در حال دریافت فایل...");
    q.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
    q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,"MTB-"+System.currentTimeMillis());
    ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(q);Toast.makeText(this,"دانلود شروع شد",Toast.LENGTH_SHORT).show();

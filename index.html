@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020"><title>MAHAN TEXT BRIDGE</title>
+<meta name="theme-color" content="#0b1020"><title>RIP TEXT BRIDGE</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1020;--panel:#17243a;--line:#304563;--muted:#a2b1c8;--txt:#f5f7ff;--blue:#659bff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#254879,transparent 45%),var(--bg);color:var(--txt);font-family:Tahoma,Arial;padding:25px 13px;display:flex;justify-content:center}
@@ -27,7 +27,7 @@ footer{text-align:center;color:#71819b;font-size:11px;margin:18px 0}
 </style>
 </head>
 <body><main>
-<header><div class="logo">⇄</div><h1>MAHAN TEXT BRIDGE</h1><p>متن و فایل‌هات رو آنلاین نگه دار؛ از گوشی بفرست و روی کامپیوتر تحویل بگیر.</p></header>
+<header><div class="logo">⇄</div><h1>RIP TEXT BRIDGE</h1><p>متن و فایل‌هات رو آنلاین نگه دار؛ از گوشی بفرست و روی کامپیوتر تحویل بگیر.</p></header>
 <section class="card">
 <div id="status" class="status"></div>
 <div class="tabs">
@@ -59,12 +59,22 @@ footer{text-align:center;color:#71819b;font-size:11px;margin:18px 0}
 <div id="readView" class="readbox"><div class="topline"><h2 id="openedName">متن</h2><button class="back" id="backList">← بازگشت</button></div><textarea id="openedContent" readonly></textarea><button class="btn primary" id="copy">کپی متن</button></div>
 <div id="filePreview" class="file-preview"><div class="topline"><h2 id="previewName">فایل</h2><button class="back" id="closePreview">✕ بستن</button></div><div id="previewBody"></div><div class="preview-actions"><a class="btn primary" id="downloadFile" href="#" target="_blank" rel="noopener">⬇ دانلود فایل</a><button class="btn" id="deleteFile">🗑 حذف فایل</button></div></div>
 </div>
-</section><footer>MAHAN TEXT BRIDGE · انتقال متن و فایل بین دستگاه‌ها</footer></main>
+</section><footer>RIP TEXT BRIDGE · انتقال متن و فایل بین دستگاه‌ها</footer></main>
 <div class="modal" id="passwordModal"><div class="modalbox"><h2 id="modalTitle">باز کردن متن</h2><p class="muted" id="modalHint">رمز این متن رو وارد کن تا محتوایش نمایش داده بشه.</p><input id="password" type="password" placeholder="رمز" autocomplete="off"><div class="modalactions"><button class="btn primary" id="unlock">نمایش</button><button class="btn" id="cancel">انصراف</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const URL="https://vfyhbmpsjegscxgkzytf.supabase.co",KEY="sb_publishable_QbCxv2NVNs74qnEUgdOkUQ_v7yJhm9P",API=URL+"/functions/v1/text-bridge",$=id=>document.getElementById(id);
-const storageClient=window.supabase.createClient(URL,KEY);
+let storageClientPromise=null;
+function getStorageClient(){
+ if(window.supabase?.createClient)return Promise.resolve(window.supabase.createClient(URL,KEY));
+ if(storageClientPromise)return storageClientPromise;
+ storageClientPromise=new Promise((resolve,reject)=>{
+  const urls=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];let i=0;
+  const next=()=>{if(window.supabase?.createClient){resolve(window.supabase.createClient(URL,KEY));return}
+   if(i>=urls.length){storageClientPromise=null;reject(Error("کتابخانهٔ ارسال فایل بارگذاری نشد؛ اتصال اینترنت را بررسی کن."));return}
+   const el=document.createElement("script");el.src=urls[i++];el.async=true;el.onload=()=>window.supabase?.createClient?resolve(window.supabase.createClient(URL,KEY)):next();el.onerror=next;document.head.appendChild(el);
+  };next();
+ });return storageClientPromise;
+}
 let selected=null,selectedFile=null,openedFile=null,openedFilePassword="",listMode="texts";
 function msg(t,err=false){$("status").textContent=t;$("status").className="status show"+(err?" err":"")}
 function clear(){$("status").className="status"}
@@ -85,6 +95,6 @@ function showFile(d,password,id){openedFile=d;openedFilePassword=password;$("pre
 $("closePreview").onclick=()=>{$("filePreview").classList.remove("show");openedFile=null;openedFilePassword=""};
 $("deleteFile").onclick=async()=>{if(!openedFile||!confirm("این فایل برای همیشه حذف بشه؟"))return;let b=$("deleteFile");b.disabled=true;try{await api({action:"delete-file",id:b.dataset.id,password:openedFilePassword});$("filePreview").classList.remove("show");openedFile=null;openedFilePassword="";msg("فایل حذف شد ✓");loadFiles()}catch(e){msg(e.message,true)}finally{b.disabled=false}};
 $("fileInput").onchange=()=>{let f=[...$("fileInput").files];$("fileSelection").textContent=f.length?f.length+" فایل انتخاب شد · "+f.map(x=>x.name).join("، "):"هنوز فایلی انتخاب نشده · حداکثر ۵۰ مگابایت برای هر فایل"};
-$("upload").onclick=async()=>{let files=[...$("fileInput").files],password=$("filePass").value;if(!files.length){msg("اول فایل یا عکس رو انتخاب کن.",true);return}if(password.length<6){msg("رمز باید حداقل ۶ کاراکتر باشه.",true);return}let b=$("upload");b.disabled=true;try{for(let i=0;i<files.length;i++){let file=files[i];if(file.size<1||file.size>50*1024*1024)throw Error(file.name+"؛ حجم فایل باید حداکثر ۵۰ مگابایت باشه.");msg("در حال آماده‌سازی "+file.name+" ("+(i+1)+"/"+files.length+")");let created=await api({action:"create-file",name:file.name,mime_type:file.type||"application/octet-stream",size_bytes:file.size,password});try{let result=await storageClient.storage.from("bridge-files").uploadToSignedUrl(created.path,created.token,file,{contentType:file.type||"application/octet-stream"});if(result.error)throw result.error;await api({action:"finalize-file",id:created.id,password})}catch(e){await api({action:"cancel-file",id:created.id,password}).catch(()=>{});throw e}msg("ارسال شد: "+file.name+" ✓")} $("fileInput").value="";$("filePass").value="";$("fileSelection").textContent="هنوز فایلی انتخاب نشده · حداکثر ۵۰ مگابایت برای هر فایل";msg("همه فایل‌ها با موفقیت ارسال شدند ✓");}catch(e){msg(e.message||"ارسال فایل ناموفق بود.",true)}finally{b.disabled=false} };
+$("upload").onclick=async()=>{let files=[...$("fileInput").files],password=$("filePass").value;if(!files.length){msg("اول فایل یا عکس رو انتخاب کن.",true);return}if(password.length<6){msg("رمز باید حداقل ۶ کاراکتر باشه.",true);return}let b=$("upload");b.disabled=true;try{for(let i=0;i<files.length;i++){let file=files[i];if(file.size<1||file.size>50*1024*1024)throw Error(file.name+"؛ حجم فایل باید حداکثر ۵۰ مگابایت باشه.");msg("در حال آماده‌سازی "+file.name+" ("+(i+1)+"/"+files.length+")");let created=await api({action:"create-file",name:file.name,mime_type:file.type||"application/octet-stream",size_bytes:file.size,password});try{let storageClient=await getStorageClient();let result=await storageClient.storage.from("bridge-files").uploadToSignedUrl(created.path,created.token,file,{contentType:file.type||"application/octet-stream"});if(result.error)throw result.error;await api({action:"finalize-file",id:created.id,password})}catch(e){await api({action:"cancel-file",id:created.id,password}).catch(()=>{});throw e}msg("ارسال شد: "+file.name+" ✓")} $("fileInput").value="";$("filePass").value="";$("fileSelection").textContent="هنوز فایلی انتخاب نشده · حداکثر ۵۰ مگابایت برای هر فایل";msg("همه فایل‌ها با موفقیت ارسال شدند ✓");}catch(e){msg(e.message||"ارسال فایل ناموفق بود.",true)}finally{b.disabled=false} };
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("openedContent").value);$("copy").textContent="کپی شد ✓";setTimeout(()=>$("copy").textContent="کپی متن",1500)}catch{$("openedContent").select();document.execCommand("copy");msg("متن انتخاب شد؛ می‌تونی کپی کنی.")}};
 </script></body></html>
