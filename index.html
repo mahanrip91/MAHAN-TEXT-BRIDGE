@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522"><meta name="description" content="انتقال سریع متن بین گوشی و کامپیوتر با لینک امن و بدون ثبت‌نام">
+<title>MAHAN TEXT BRIDGE</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c2e;--line:#26344c;--muted:#9aa9c1;--text:#f4f7ff;--a:#79a7ff;--green:#57dfae}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#1d3154 0,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;display:flex;justify-content:center;padding:30px 16px}
+main{width:min(760px,100%)}header{text-align:center;margin:14px 0 26px}.logo{width:58px;height:58px;border:1px solid #405578;background:#1a2a46;border-radius:19px;display:grid;place-items:center;margin:auto auto 14px;font-size:27px}h1{font-size:clamp(23px,5vw,32px);letter-spacing:.5px;margin:0 0 9px}header p{color:var(--muted);margin:0;font-size:14px;line-height:2}.card{background:linear-gradient(145deg,#172238,#111a2b);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 60px #0005}label{display:block;font-size:14px;font-weight:bold;margin:0 0 11px}textarea{width:100%;min-height:260px;resize:vertical;background:#0b1220;border:1px solid #2b3a54;border-radius:14px;padding:16px;color:var(--text);font:15px/2 Tahoma,Arial;outline:none}textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px #79a7ff20}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:9px 2px 17px;gap:10px}.actions{display:flex;flex-wrap:wrap;gap:10px}.btn{border:1px solid #34445f;border-radius:12px;padding:12px 17px;background:#1c2a42;color:var(--text);font: bold 14px Tahoma;cursor:pointer;flex:1;min-width:130px}.btn.primary{background:linear-gradient(120deg,#3978e8,#5a91f4);border:0;color:white}.btn:hover{filter:brightness(1.13)}.result{display:none;margin-top:18px;padding:15px;background:#0d1927;border:1px solid #2a4b4b;border-radius:14px}.result.show{display:block}.result strong{color:var(--green);font-size:14px}.linkrow{display:flex;gap:8px;margin-top:10px}.linkrow input{min-width:0;flex:1;background:#080f1c;border:1px solid #293c53;border-radius:9px;padding:11px;color:#c9dcff;direction:ltr;font-size:12px}.small{font-size:12px;color:var(--muted);line-height:2;margin:16px 3px 0}.notice{display:none;margin-bottom:15px;border:1px solid #3c674f;background:#11251e;color:#b9f4d2;border-radius:12px;padding:13px;font-size:13px;line-height:2}.notice.show{display:block}footer{text-align:center;color:#71819b;font-size:11px;margin:20px 0 5px}
+@media(max-width:520px){body{padding:18px 12px}.card{padding:15px}textarea{min-height:230px}.btn{min-width:calc(50% - 8px)}.linkrow{flex-direction:column}.linkrow input{width:100%}}
+</style></head>
+<body><main>
+<header><div class="logo">⇄</div><h1>MAHAN TEXT BRIDGE</h1><p>متنت رو روی گوشی آماده کن، لینک رو روی کامپیوتر باز کن و همون‌جا تحویل بگیر.<br>بدون حساب کاربری · بدون نصب · رایگان</p></header>
+<div id="incoming" class="notice"></div>
+<section class="card">
+<label for="content">متن موردنظرت رو اینجا بنویس یا Paste کن</label>
+<textarea id="content" placeholder="متنت رو اینجا وارد کن..."></textarea>
+<div class="meta"><span id="count">۰ کاراکتر</span><span>پشتیبانی کامل از فارسی و انگلیسی</span></div>
+<div class="actions">
+<button class="btn primary" id="make">ساخت لینک انتقال</button>
+<button class="btn" id="copyText">کپی متن</button>
+<button class="btn" id="clear">پاک کردن</button>
+</div>
+<div class="result" id="result"><strong>✓ لینک آماده است؛ همین لینک رو در کامپیوتر باز کن.</strong><div class="linkrow"><input id="shareUrl" readonly><button class="btn primary" id="copyLink">کپی لینک</button></div></div>
+<p class="small">🔒 حریم خصوصی: متن روی سرور ذخیره نمی‌شه؛ داخل خود لینک قرار می‌گیره. لینک رو فقط برای دستگاه یا شخص موردنظرت بفرست. برای متن‌های خیلی طولانی ممکنه لینک بیش از حد بزرگ بشه.</p>
+</section>
+<footer>MAHAN TEXT BRIDGE · ساخته‌شده برای انتقال ساده متن</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), area=$('content');
+const b64url=s=>{const bytes=new TextEncoder().encode(s);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const fromB64url=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const bin=atob(s),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)};
+function updateCount(){ $('count').textContent=area.value.length.toLocaleString('fa-IR')+' کاراکتر';}
+area.addEventListener('input',updateCount);
+$('make').onclick=()=>{if(!area.value.trim()){area.focus();return}const url=location.origin+location.pathname+'#t='+b64url(area.value);$('shareUrl').value=url;$('result').classList.add('show');history.replaceState(null,'','#t='+b64url(area.value));};
+$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText($('shareUrl').value);$('copyLink').textContent='کپی شد ✓'}catch{$('shareUrl').select();document.execCommand('copy');$('copyLink').textContent='کپی شد ✓'}};
+$('copyText').onclick=async()=>{if(!area.value)return;try{await navigator.clipboard.writeText(area.value);$('copyText').textContent='کپی شد ✓'}catch{area.select();document.execCommand('copy')}};
+$('clear').onclick=()=>{area.value='';history.replaceState(null,'',location.pathname);$('result').classList.remove('show');$('incoming').classList.remove('show');updateCount()};
+function loadIncoming(){const m=location.hash.match(/^#t=(.*)$/);if(!m)return;try{area.value=fromB64url(m[1]);updateCount();$('incoming').textContent='متن انتقالی دریافت شد! می‌تونی کپی‌اش کنی یا ویرایشش کنی.';$('incoming').classList.add('show');$('result').classList.remove('show')}catch{$('incoming').textContent='لینک انتقال معتبر نیست یا ناقص کپی شده.';$('incoming').classList.add('show')}}
+loadIncoming();
+</script></body></html>
